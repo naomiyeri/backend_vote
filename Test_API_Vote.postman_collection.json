@@ -1,0 +1,434 @@
+{
+	"info": {
+		"_postman_id": "test-vote-system",
+		"name": "Système de Vote - Tests API",
+		"description": "Collection de tests pour le système de vote électronique",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentification",
+			"item": [
+				{
+					"name": "Inscription Utilisateur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Jean\",\n  \"email\": \"jean.dupont@example.com\",\n  \"motDePasse\": \"MotDePasse123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Connexion Utilisateur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"jean.dupont@example.com\",\n  \"motDePasse\": \"MotDePasse123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Inscription Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Admin\",\n  \"prenom\": \"Super\",\n  \"email\": \"admin@example.com\",\n  \"motDePasse\": \"Admin123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Élections",
+			"item": [
+				{
+					"name": "Créer une élection (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titre\": \"Élection du BDE 2024\",\n  \"description\": \"Élection du Bureau des Étudiants pour l'année 2024\",\n  \"dateDebut\": \"2024-01-15T09:00:00\",\n  \"dateFin\": \"2024-01-15T18:00:00\",\n  \"regles\": \"Un seul vote par étudiant\",\n  \"maxCandidats\": 10\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/elections",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir toutes les élections",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/elections",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir une élection par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/elections/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections", "1"]
+						}
+					}
+				},
+				{
+					"name": "Ouvrir les candidatures (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/elections/1/statut?statut=CANDIDATURES_OUVERTES",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections", "1", "statut"],
+							"query": [
+								{
+									"key": "statut",
+									"value": "CANDIDATURES_OUVERTES"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obtenir les élections où les candidatures sont ouvertes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/elections/candidatures-ouvertes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections", "candidatures-ouvertes"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Candidatures",
+			"item": [
+				{
+					"name": "Soumettre une candidature",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"electionId\": 1,\n  \"photoUrl\": \"https://example.com/photo.jpg\",\n  \"bio\": \"Étudiant en informatique, passionné par la gestion d'équipe\",\n  \"programme\": \"Améliorer la vie étudiante, organiser des événements culturels\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/candidatures",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir les candidatures d'une élection",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/candidatures/election/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures", "election", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir les candidatures en attente (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/candidatures/en-attente",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures", "en-attente"]
+						}
+					}
+				},
+				{
+					"name": "Valider une candidature (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/candidatures/1/valider",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures", "1", "valider"]
+						}
+					}
+				},
+				{
+					"name": "Rejeter une candidature (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/candidatures/2/rejeter?motifRejet=Programme insuffisant",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures", "2", "rejeter"],
+							"query": [
+								{
+									"key": "motifRejet",
+									"value": "Programme insuffisant"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obtenir les candidatures validées d'une élection",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/candidatures/election/1/validees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "candidatures", "election", "1", "validees"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Votes",
+			"item": [
+				{
+					"name": "Ouvrir le vote (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/elections/1/statut?statut=EN_COURS",
+							"host": ["{{base_url}}"],
+							"path": ["api", "elections", "1", "statut"],
+							"query": [
+								{
+									"key": "statut",
+									"value": "EN_COURS"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Voter pour une candidature",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"electionId\": 1,\n  \"candidatureId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/votes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes"]
+						}
+					}
+				},
+				{
+					"name": "Vérifier si un utilisateur a voté",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/votes/verifier/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes", "verifier", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir le nombre total de votes pour une élection",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/votes/total/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes", "total", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir le nombre de votes pour une candidature",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/votes/candidature/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes", "candidature", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir les statistiques de vote (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/votes/statistiques/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes", "statistiques", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obtenir tous les votes d'une élection (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/votes/election/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "votes", "election", "1"]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "user_token",
+			"value": "your_user_jwt_token_here"
+		},
+		{
+			"key": "admin_token",
+			"value": "your_admin_jwt_token_here"
+		}
+	]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
